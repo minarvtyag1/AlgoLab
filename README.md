@@ -1,27 +1,76 @@
-# Network Planner
+# AlgoLab
 
-This browser app is a simplified version of my Semester 3 Discrete Mathematics project. It models a cable network as a weighted graph. Each hub is a vertex, and each edge gives the cost of installing a cable between two hubs. The goal is to connect every hub at the lowest total cost.
+An interactive graph algorithm playground built with React, TypeScript, Vite, Tailwind CSS and SVG. Build a graph and follow BFS, DFS, Dijkstra, Prim and Kruskal one step at a time.
 
-## Try the regional network
+AlgoLab grew out of the [Semester 3 Network Planner](https://github.com/minarvtyag1/AlgoLab/tree/0ae020189ce1c72824310ba8404f4ebda078c92b), which used Prim’s algorithm to plan cable connections between hubs. AlgoLab extends that idea to five interactive algorithms. On the original eight-hub regional network, both implementations of Prim select seven connections for a simulated cost of ₹35,000.
 
-Open `index.html` in a browser. The regional example starts with eight hubs and fourteen possible connections. Click **Next** to see which cable Prim’s algorithm chooses at each step, or **Show result** to see the finished tree.
+## Run locally
 
-Seven cables connect all eight hubs for a simulated cost of ₹35,000. Change the starting hub and run the example again. The order of the steps can change, but the minimum cost stays the same. The page also calculates the total independently with Kruskal’s algorithm.
+Use **Node.js 24 LTS** and npm. Node's built-in TypeScript support runs the tests without an additional test framework.
 
-## Try your own network
+```sh
+npm ci
+npm run dev
+```
 
-Choose **Clear network**, add a few hubs, and use the connection form to enter the cost of each cable in thousands of rupees. Dragging a hub changes its position on screen. To change its connection cost, use **Edit** in the connections table.
+Open the address printed by Vite (normally http://localhost:5173).
 
-Try leaving one hub isolated. Prim’s algorithm can still explore the starting hub’s component, but there is no spanning tree for the whole network. Add a cable to join the two components and run it again.
+```sh
+npm test           # algorithm correctness and independent reference checks
+npm run lint      # Oxlint
+npm run build     # strict TypeScript checks and production build
+npm run check     # all three
+npm run preview   # serve the production build locally
+```
 
-## Implementation
+## First milestone: usable algorithm playground
 
-- `network.js` builds the adjacency matrix and computes the tree. Prim’s algorithm tracks the cheapest known connection from the tree to each remaining hub. Scanning the matrix takes O(V²) time for V hubs.
-- `app.js` handles editing, draws the network in SVG, and plays back the saved steps. The trace can also be exported as a CSV.
-- `index.html` and `styles.css` define the controls, diagram, and tables.
+- Add and drag nodes; connect and delete nodes and edges.
+- Weighted, undirected simple graphs, with a starting-node selector.
+- All five algorithms, animated playback, pause/replay, previous/next step, reset, timeline seeking, and 0.5×–4× speed.
+- Synchronized pseudocode, visited/frontier states, distances, and spanning-tree weight.
+- Responsive layout, focus styles, keyboard-operable node/edge actions, and reduced-motion support.
+- Thirty algorithm tests, including disconnected graphs, zero weights, invalid inputs, snapshot independence, brute-force MST checks and Bellman-Ford comparisons.
+- Static build, CI checks, and a manually triggered GitHub Pages deployment workflow.
 
-The costs are simulated. A minimum spanning tree gives the cheapest connected layout under this model, but removing any chosen cable breaks connectivity. A network that needs a backup route would require additional cables.
+## Using the editor
 
-## Check the results
+1. Start with the example, or clear the canvas.
+2. **Add node:** click empty canvas space.
+3. **Move:** drag a node; click it to choose the start. The start selector offers the same action.
+4. **Connect:** set the new edge weight, then select two nodes. Duplicate connections and self-loops are prevented. To change a weight, delete and reconnect the edge.
+5. **Delete:** click a node or edge. Deleting a node also removes its incident edges.
+6. Choose an algorithm and run it. Pause or seek to inspect any snapshot. Editing or changing algorithms resets playback.
 
-With Node.js installed, run `node tests.cjs`. The tests check each preset from every starting hub, compare small graphs against exhaustive spanning-tree search, and cover disconnected networks, equal costs, and hub deletion leaving gaps in the IDs.
+Node and edge actions also support Enter/Space. Adding and dragging nodes currently require pointer input; full keyboard graph creation is planned before public release.
+
+The editor supports **18 nodes and 45 edges**, and weights from **0 to 999**. The engine accepts any finite weights for Prim/Kruskal, but Dijkstra rejects negative weights. Traversals and Dijkstra visit only the starting component; Prim and Kruskal return a minimum spanning forest over all components. Neighbor order follows edge insertion order; ties are deterministic. DFS follows one branch fully before backtracking.
+
+## Architecture
+
+```text
+src/algorithms/   Graph types, metadata/pseudocode, pure engines and tests
+src/hooks/        Playback clock and timeline controls
+src/components/   SVG editor, playback controls, pseudocode/live-state panel
+src/data/         Example graph factory
+src/App.tsx       Coordinates graph, algorithm and playback state
+```
+
+Algorithms produce complete snapshots without timers, React, or DOM access. The playback hook chooses a snapshot; components render it. Backward stepping needs no reversal logic, and correctness tests need no browser.
+
+Displayed complexity describes the underlying algorithm, excluding input graph storage and visualization bookkeeping. Traces intentionally copy state, adding O(S × (V + E)) memory for S snapshots; adjacency construction uses O(V + E) space. Canvas limits keep this practical. Dijkstra and Prim use linear minimum selection instead of a heap: O(V² + E). This is a deliberate readability tradeoff for a small teaching canvas. Kruskal copies/sorts edges and uses union-find with path compression and union by rank.
+
+Styling uses Tailwind's Vite integration and theme tokens, with component classes for the SVG and multi-state workspace. No icon library, animation framework, state library, backend, analytics, or external font requests are needed.
+
+## Zero-cost deployment
+
+[GitHub Pages is available for public repositories on GitHub Free](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). The app is entirely static.
+
+1. Push this project to a public GitHub repository with a `main` branch.
+2. In **Settings → Pages**, choose **GitHub Actions** as the publishing source.
+3. Open **Actions → Deploy AlgoLab → Run workflow**.
+4. The workflow runs tests, lint and build, then deploys `dist/`. Its deployment environment shows the live URL.
+
+Deployment is manual so ordinary pushes run CI without publishing an unfinished change. Vite uses relative asset URLs so repository subpaths work.
+
+See [the development roadmap](docs/ROADMAP.md) and [engineering decisions](docs/ARCHITECTURE.md) for the next milestones.

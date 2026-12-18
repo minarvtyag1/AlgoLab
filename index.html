@@ -1,92 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Network Planner</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="network.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body>
-<main>
-  <header>
-    <p class="eyebrow">DISCRETE MATHEMATICS PROJECT</p>
-    <h1>Network Planner</h1>
-    <p>Use Prim's algorithm to connect network hubs at the lowest total cable cost.</p>
-  </header>
-
-  <section class="settings" aria-label="Network settings">
-    <label for="example">Example network</label>
-    <select id="example">
-      <option value="regional">Regional network (8 hubs)</option>
-      <option value="small">Small network (6 hubs)</option>
-      <option value="telecom">Telecom network (10 hubs)</option>
-      <option value="random">Random connected network</option>
-    </select>
-    <button id="load">Load example</button>
-    <label for="start">Start at</label><select id="start"></select>
-    <button id="clear" class="secondary">Clear network</button>
-  </section>
-
-  <div class="workspace">
-    <section class="panel">
-      <h2>Build the network</h2>
-      <p id="size" class="muted"></p>
-      <div class="buttons">
-        <button id="add-hub">Add hub</button>
-        <button id="remove-hub" class="secondary">Remove selected hub</button>
-      </div>
-      <p class="muted">Click a hub to select it, or drag it to move it. Use the form to add a connection.</p>
-      <svg id="diagram" viewBox="0 0 700 440" aria-label="Network diagram" role="group"></svg>
-      <p class="legend"><span></span> Selected MST connection · Grey lines are other available connections</p>
-      <form id="connection-form">
-        <div class="fields">
-          <label for="from">From</label><select id="from"></select>
-          <label for="to">To</label><select id="to"></select>
-          <label for="cost">Cost (Rs. thousand)</label>
-          <input id="cost" type="number" min="0.01" max="1000000000" step="0.01" required placeholder="e.g. 12">
-        </div>
-        <div class="buttons"><button id="save-edge" type="submit">Save connection</button><button id="cancel-edit" type="button" class="secondary" hidden>Cancel edit</button></div>
-      </form>
-      <p id="message" role="status"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Follow Prim's algorithm</h2>
-      <p>Choose the cheapest connection from a visited hub to an unvisited hub. Repeat until all hubs are connected.</p>
-      <div class="buttons">
-        <button id="back" class="secondary">Back</button><button id="play">Play</button>
-        <button id="next" class="secondary">Next</button><button id="finish" class="secondary">Show result</button>
-        <button id="restart" class="secondary">Restart</button>
-      </div>
-      <p id="step" class="step"></p>
-      <p id="explanation" aria-live="polite"></p>
-      <p id="status" role="status"></p>
-      <dl>
-        <div><dt>Cost so far</dt><dd id="current-total"></dd></div>
-        <div><dt>Minimum installation cost</dt><dd id="mst-total"></dd></div>
-        <div><dt>All available connections</dt><dd id="all-total"></dd></div>
-        <div><dt>Difference from all-edge total</dt><dd id="difference"></dd></div>
-      </dl>
-      <p class="muted">All costs are simulated, in thousands of rupees. The all-edge total assumes installing every available connection. It is a hypothetical comparison, not savings against an existing network.</p>
-      <p class="muted">An MST has no backup routes. Removing any selected connection disconnects the network.</p>
-      <p id="check" class="muted"></p>
-    </section>
-  </div>
-
-  <section class="panel">
-    <div class="heading-row"><h2>Algorithm steps</h2><button id="download" class="secondary">Download trace CSV</button></div>
-    <div class="scroll"><table><thead><tr><th>Step</th><th>Connection</th><th>Cost</th><th>Running total</th></tr></thead><tbody id="trace"></tbody></table></div>
-  </section>
-  <section class="panel">
-    <h2>Available connections</h2>
-    <div class="scroll"><table><thead><tr><th>Connection</th><th>Cost (Rs. thousand)</th><th>Actions</th></tr></thead><tbody id="edges"></tbody></table></div>
-  </section>
-  <details class="panel"><summary>Adjacency matrix</summary>
-    <p class="muted">Zero means no direct connection. Each edge appears twice because the graph is undirected.</p>
-    <div class="scroll"><table id="matrix"></table></div>
-  </details>
-</main>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Build a graph and explore graph based structures." />
+    <meta name="theme-color" content="#227a53" />
+    <title>AlgoLab — Make algorithms click</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
